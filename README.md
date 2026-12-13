@@ -64,6 +64,16 @@ D-pad: drive · button 1 or 2: smoke screen · pause (P on the CPC Plus
 keyboard): menu. Coins and start depend on the COIN option of the menu. The
 full manual explains the game and every option.
 
+## Acknowledgements
+
+- **JOTD** ([jotd666/rally-x](https://github.com/jotd666/rally-x), the Amiga
+  port of Rally-X): his commented Z80 disassembly of the arcade game helped us
+  understand the original code and find the variables and routines patched by
+  `build.py`. Nothing of it is copied in this repository.
+- **MAME**, for the arcade and Amstrad Plus drivers and its debugger.
+- **CPCWiki**, for the Amstrad Plus ASIC documentation.
+- **Namco**, for the original games.
+
 ## Licence
 
 The engine, tools and documentation in this repository are released under the
@@ -117,6 +127,16 @@ ronda n), `-DBOT` (compilación de prueba para la API del emulador ACE-DL).
 - `manual/make_manual.py`: genera el manual en PDF (español e inglés). No
   incluye las capturas (`manual/img/`): hay que sacarlas con un emulador.
 - `docs/`: lista de cambios y notas técnicas.
+
+## Agradecimientos
+
+- **JOTD** ([jotd666/rally-x](https://github.com/jotd666/rally-x), la conversión
+  de Rally-X para Amiga): su desensamblado Z80 comentado de la recreativa nos
+  ayudó a entender el código original y a localizar las variables y rutinas que
+  parchea `build.py`. No se ha copiado nada de él en este repositorio.
+- **MAME**, por los drivers de la recreativa y del Amstrad Plus y su depurador.
+- **CPCWiki**, por la documentación del ASIC del Plus.
+- **Namco**, por los juegos originales.
 
 ## Licencia
 
