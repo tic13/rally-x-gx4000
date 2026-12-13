@@ -1,0 +1,11 @@
+# build output and ROM-derived files: never commit
+build/
+*.cpr
+*.sna
+roms/
+*.zip
+# development leftovers
+test/out/
+__pycache__/
+manual/img/
+manual/*.pdf
