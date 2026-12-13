@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Manual of the GX4000 / CPC Plus port of Rally-X and New Rally-X.
 Builds manual_es.pdf and manual_en.pdf from the texts below and the
-screenshots in img/ (taken in MAME from the cartridges).
+illustrations in img/.
 Usage: python3 make_manual.py [version]   (needs reportlab)"""
 import os, sys
 from reportlab.lib.pagesizes import A4
@@ -13,18 +13,43 @@ from reportlab.platypus import (BaseDocTemplate, Frame, PageTemplate, Paragraph,
                                 Image, Table, TableStyle, PageBreak, KeepTogether)
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase.pdfmetrics import registerFontFamily
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, 'img')
 VERSION = sys.argv[1] if len(sys.argv) > 1 else 'v76'
 
-FD = '/usr/share/fonts/truetype/dejavu/'
-pdfmetrics.registerFont(TTFont('Sans', FD + 'DejaVuSans.ttf'))
-pdfmetrics.registerFont(TTFont('Sans-Bold', FD + 'DejaVuSans-Bold.ttf'))
-pdfmetrics.registerFont(TTFont('Sans-Oblique', FD + 'DejaVuSans-Oblique.ttf'))
-pdfmetrics.registerFont(TTFont('Mono', FD + 'DejaVuSansMono.ttf'))
-from reportlab.pdfbase.pdfmetrics import registerFontFamily
-registerFontFamily('Sans', normal='Sans', bold='Sans-Bold', italic='Sans-Oblique', boldItalic='Sans-Bold')
+
+def setup_fonts():
+    candidates = [
+        # Linux (DejaVu)
+        ('/usr/share/fonts/truetype/dejavu/', 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf', 'DejaVuSans-Oblique.ttf', 'DejaVuSansMono.ttf'),
+        # Windows (Arial + Consolas)
+        (os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts'), 'arial.ttf', 'arialbd.ttf', 'ariali.ttf', 'consola.ttf'),
+        # Windows (Calibri + Consolas)
+        (os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts'), 'calibri.ttf', 'calibrib.ttf', 'calibrii.ttf', 'consola.ttf'),
+        # macOS
+        ('/Library/Fonts/', 'Arial.ttf', 'Arial Bold.ttf', 'Arial Italic.ttf', 'Courier New.ttf'),
+    ]
+    for folder, reg, bold, ital, mono in candidates:
+        p_reg = os.path.join(folder, reg)
+        p_bold = os.path.join(folder, bold)
+        p_ital = os.path.join(folder, ital)
+        p_mono = os.path.join(folder, mono)
+        if os.path.isfile(p_reg) and os.path.isfile(p_bold) and os.path.isfile(p_ital):
+            pdfmetrics.registerFont(TTFont('Sans', p_reg))
+            pdfmetrics.registerFont(TTFont('Sans-Bold', p_bold))
+            pdfmetrics.registerFont(TTFont('Sans-Oblique', p_ital))
+            if os.path.isfile(p_mono):
+                pdfmetrics.registerFont(TTFont('Mono', p_mono))
+            registerFontFamily('Sans', normal='Sans', bold='Sans-Bold', italic='Sans-Oblique', boldItalic='Sans-Bold')
+            return 'Sans', 'Sans-Bold', 'Sans-Oblique'
+
+    # Fallback universal incluido en ReportLab
+    return 'Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique'
+
+
+FONT_REG, FONT_BOLD, FONT_ITAL = setup_fonts()
 
 INK = colors.HexColor('#1d2433')
 ACCENT = colors.HexColor('#c8102e')      # arcade red
@@ -33,17 +58,18 @@ RULE = colors.HexColor('#d9dde5')
 BAND = colors.HexColor('#f3f4f7')
 
 S = {
-    'title': ParagraphStyle('title', fontName='Sans-Bold', fontSize=30, leading=36, textColor=INK, alignment=TA_CENTER),
-    'subtitle': ParagraphStyle('subtitle', fontName='Sans', fontSize=13, leading=18, textColor=SOFT, alignment=TA_CENTER),
-    'h1': ParagraphStyle('h1', fontName='Sans-Bold', fontSize=17, leading=22, textColor=ACCENT, spaceBefore=4, spaceAfter=8),
-    'h2': ParagraphStyle('h2', fontName='Sans-Bold', fontSize=12, leading=16, textColor=INK, spaceBefore=10, spaceAfter=4),
-    'body': ParagraphStyle('body', fontName='Sans', fontSize=9.6, leading=14, textColor=INK, spaceAfter=5),
-    'bullet': ParagraphStyle('bullet', fontName='Sans', fontSize=9.6, leading=14, textColor=INK, leftIndent=12,
+    'title': ParagraphStyle('title', fontName=FONT_BOLD, fontSize=30, leading=36, textColor=INK, alignment=TA_CENTER),
+    'subtitle': ParagraphStyle('subtitle', fontName=FONT_REG, fontSize=13, leading=18, textColor=SOFT, alignment=TA_CENTER),
+    'h1': ParagraphStyle('h1', fontName=FONT_BOLD, fontSize=17, leading=22, textColor=ACCENT, spaceBefore=4, spaceAfter=8),
+    'h2': ParagraphStyle('h2', fontName=FONT_BOLD, fontSize=12, leading=16, textColor=INK, spaceBefore=10, spaceAfter=4),
+    'body': ParagraphStyle('body', fontName=FONT_REG, fontSize=9.6, leading=14, textColor=INK, spaceAfter=5),
+    'bullet': ParagraphStyle('bullet', fontName=FONT_REG, fontSize=9.6, leading=14, textColor=INK, leftIndent=12,
                              bulletIndent=2, spaceAfter=2),
-    'cap': ParagraphStyle('cap', fontName='Sans-Oblique', fontSize=8, leading=10, textColor=SOFT, alignment=TA_CENTER),
-    'cell': ParagraphStyle('cell', fontName='Sans', fontSize=8.6, leading=11.5, textColor=INK),
-    'cellb': ParagraphStyle('cellb', fontName='Sans-Bold', fontSize=8.6, leading=11.5, textColor=INK),
-    'note': ParagraphStyle('note', fontName='Sans', fontSize=8.6, leading=12, textColor=SOFT, spaceAfter=4),
+    'cap': ParagraphStyle('cap', fontName=FONT_ITAL, fontSize=8, leading=10, textColor=SOFT, alignment=TA_CENTER),
+    'cell': ParagraphStyle('cell', fontName=FONT_REG, fontSize=8.6, leading=11.5, textColor=INK),
+    'cellb': ParagraphStyle('cellb', fontName=FONT_BOLD, fontSize=8.6, leading=11.5, textColor=INK),
+    'note': ParagraphStyle('note', fontName=FONT_REG, fontSize=8.6, leading=12, textColor=SOFT, spaceAfter=4),
+    'missing': ParagraphStyle('missing', fontName=FONT_REG, fontSize=8.5, leading=11, textColor=SOFT, alignment=TA_CENTER),
 }
 
 # ---------------------------------------------------------------------------
@@ -54,11 +80,11 @@ T = {
 'doc_sub': ('para Amstrad GX4000 y CPC 464+/6128+<br/>Manual del cartucho',
             'for Amstrad GX4000 and CPC 464+/6128+<br/>Cartridge manual'),
 'cover_note': ('Versión del cartucho: %s. Conversión para uso personal de las recreativas de Namco '
-               '(Rally-X, 1980; New Rally-X, 1981). Las capturas están hechas en un emulador con los '
-               'cartuchos de esta versión.',
+               '(Rally-X, 1980; New Rally-X, 1981). Las ilustraciones muestran las pantallas y opciones '
+               'de esta versión.',
                'Cartridge version: %s. A personal-use conversion of the Namco arcade games '
-               '(Rally-X, 1980; New Rally-X, 1981). The screenshots were taken in an emulator with '
-               'the cartridges of this version.'),
+               '(Rally-X, 1980; New Rally-X, 1981). The illustrations show the screens and options '
+               'of this version.'),
 'cap_rx': ('Rally-X', 'Rally-X'),
 'cap_nrx': ('New Rally-X', 'New Rally-X'),
 
@@ -251,8 +277,19 @@ def L(key, lang):
 def img(name, width):
     from PIL import Image as PI
     p = os.path.join(IMG, name + '.png')
-    w, h = PI.open(p).size
-    return Image(p, width=width, height=width * h / w)
+    if os.path.isfile(p):
+        w, h = PI.open(p).size
+        return Image(p, width=width, height=width * h / w)
+
+    # Si falta la imagen en manual/img/, crea un recuadro de marcador limpio sin abortar
+    box = Table([[Paragraph(f'[ {name}.png ]', S['missing'])]], colWidths=[width], rowHeights=[width * 0.78])
+    box.setStyle(TableStyle([
+        ('BOX', (0, 0), (-1, -1), 0.6, RULE),
+        ('BACKGROUND', (0, 0), (-1, -1), BAND),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+    ]))
+    return box
 
 
 def figure(name, width, caption):
@@ -298,7 +335,7 @@ def build(lang):
         if doc.page > 1:
             c.setStrokeColor(RULE)
             c.line(M, 14 * mm, W - M, 14 * mm)
-            c.setFont('Sans', 7.5)
+            c.setFont(FONT_REG, 7.5)
             c.setFillColor(SOFT)
             c.drawString(M, 10 * mm, L('footer', lang) + ' · ' + VERSION)
             c.drawRightString(W - M, 10 * mm, str(doc.page))
